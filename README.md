@@ -43,7 +43,8 @@ Python 3.12 tested. In a clean virtual environment:
 ```sh
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python run_conformance.py --out results
+python run_conformance.py --out fresh-conformance
+python validate_report.py fresh-conformance/report.json
 ```
 
 The NumPy-only unit tests are available independently (only numpy required).
@@ -52,6 +53,15 @@ They compare the portable graph with an independent scalar float64 oracle
 through both ONNX ReferenceEvaluator and ONNX Runtime CPU. The existing
 native Attention implementation is compared separately to the post-cap
 oracle; unsupported cases are explicitly classified, never counted as passes.
+
+## Continuous conformance
+
+The CPU workflow regenerates results in a fresh directory. The report validator
+requires all 52 graph comparisons and all 13 native checks, checks finite
+absolute errors against the fixed-suite 3e-6 bound, and verifies the frozen
+counterexample. Missing, duplicate, unsupported, or mismatched checks fail CI.
+These absolute bounds are specific to this deterministic suite, not a general
+ONNX conformance policy.
 
 ## Verified initial result
 
@@ -73,8 +83,7 @@ pre-softcap bias input on the locally installed ONNX 1.24.0 package.
 - [Open proposal #7829](https://github.com/onnx/onnx/issues/7829) (open at the time of reading)
 - [ONNX project contribution guide](https://github.com/onnx/onnx/blob/main/CONTRIBUTING.md)
 
-This code is intended as a candidate for community feedback. No submission,
-approval, acceptance or production deployment has been claimed.
+An independent test-kit summary was shared in [ONNX #7829](https://github.com/onnx/onnx/issues/7829#issuecomment-8094028202). No upstream acceptance, merge, or production deployment is claimed.
 
 ## License
 
